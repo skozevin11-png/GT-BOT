@@ -14,7 +14,7 @@ from aiogram.types import (
 BOT_TOKEN = (
     os.getenv("TELEGRAM_BOT_TOKEN")
     or os.getenv("BOT_TOKEN")
-    or "8926719176:AAFlVNwE7Hr1Lj-9suEmegs2vcUqgC5ES_A"
+    or "8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4"
 )
 LESSON_URL = "https://youtu.be/YM9yU4sAwK0?si=ppFftLKOpbvzT1vk"
 
