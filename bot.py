@@ -2,7 +2,7 @@ import os
 import time
 import requests
 
-BOT_TOKEN = os.getenv("BOT_TOKEN") or "8926719176:AAH1npzsQ9pHW0B4koSzi0Quw0f3BDYhBLw"
+BOT_TOKEN = os.getenv("BOT_TOKEN") or "9019276781:AAEuDHESzdCtgDt02C7vOglGU4W6WvQQR1E"
 VIDEO_URL = "https://youtu.be/YM9yU4sAwK0?si=ppFftLKOpbvzT1vk"
 API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
