@@ -1,67 +1,40 @@
-import asyncio
-import os
-from aiogram import Bot, Dispatcher
-from aiogram.client.default import DefaultBotProperties
-from aiogram.enums import ParseMode
-from aiogram.filters import CommandStart
-from aiogram.types import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    LinkPreviewOptions,
-    Message,
-)
+import requests
 
-BOT_TOKEN = (
-    os.getenv("8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4")
-    or os.getenv("8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4")
-    or ""
-)
-LESSON_URL = "https://youtu.be/YM9yU4sAwK0?si=ppFftLKOpbvzT1vk"
+BOT_TOKEN = "8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4"
+CHAT_ID = "@ваш_канал_или_id"  # например, -1001234567890
+VIDEO_URL = "https://youtu.be/YM9yU4sAwK0?si=ppFftLKOpbvzT1vk"
 
-LESSON_TEXT = (
-    "<b>⚡️ ДОСТУП К УРОКУ ТОЛЬКО 48 ЧАСОВ</b>\n\n"
-    "<b>«Как с нуля выйти на монетизацию на зарубежном ютубе»</b>\n\n"
-    f'👉 <a href="{LESSON_URL}">СМОТРЕТЬ УРОК</a>\n\n'
-    "<blockquote>"
+text = (
+    "⚡ <b>ДОСТУП К УРОКУ ТОЛЬКО 48 ЧАСОВ</b>\n"
+    "«Как с нуля выйти на монетизацию на зарубежном ютубе»\n\n"
+    f'👉 <a href="{VIDEO_URL}"><b>СМОТРЕТЬ УРОК</b></a>\n\n'
     "🤯 в этом уроке ты получишь концентрат опыта:\n\n"
-    "— С чего начать на ютубе\n"
+    "<blockquote>"
+    "—С чего начать на ютубе\n"
     "— Как выбрать нишу\n"
-    "— Как подключить монетизацию"
+    "— как подключить монетизацию"
     "</blockquote>\n\n"
-    "<b>⚡️ этот урок — твоя точка входа в зарубежный ютуб</b>\n\n"
-    "но помни: урок открыт только на 48 часов, потом доступ закроется навсегда.\n\n"
-    "<b>изучай 👇</b>"
+    "⚡ этот урок — твоя точка входа в зарубежный ютуб\n\n"
+    "<b>но помни: урок открыт только на 48 часов</b>, потом доступ закроется навсегда.\n\n"
+    "изучай 👇"
 )
 
-
-def get_lesson_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="👉 СМОТРЕТЬ УРОК", url=LESSON_URL)]
+payload = {
+    "chat_id": CHAT_ID,
+    "text": text,
+    "parse_mode": "HTML",
+    "link_preview_options": {"is_disabled": True},
+    "reply_markup": {
+        "inline_keyboard": [
+            [{"text": "Смотреть урок", "url": VIDEO_URL}]
         ]
-    )
+    },
+}
 
-
-async def main() -> None:
-    if not BOT_TOKEN:
-        raise RuntimeError("Не задан TELEGRAM_BOT_TOKEN или BOT_TOKEN в переменных окружения.")
-
-    bot = Bot(
-        token=BOT_TOKEN,
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
-    )
-    dp = Dispatcher()
-
-    @dp.message(CommandStart())
-    async def cmd_start(message: Message) -> None:
-        await message.answer(
-            text=LESSON_TEXT,
-            reply_markup=get_lesson_keyboard(),
-            link_preview_options=LinkPreviewOptions(is_disabled=True),
-        )
-
-    await dp.start_polling(bot)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+response = requests.post(
+    f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+    json=payload,
+    timeout=15,
+)
+response.raise_for_status()
+print("Пост отправлен:", response.json())
