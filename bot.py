@@ -1,5 +1,5 @@
-import requests
 import time
+import requests
 
 BOT_TOKEN = "8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4"
 VIDEO_URL = "https://youtu.be/YM9yU4sAwK0?si=ppFftLKOpbvzT1vk"
@@ -7,17 +7,17 @@ API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
 TEXT = (
     "⚡ <b>ДОСТУП К УРОКУ ТОЛЬКО 48 ЧАСОВ</b>\n"
-    "<b>«Как с нуля выйти на монетизацию на зарубежном ютубе»</b>\n\n"
+    "«Как с нуля выйти на монетизацию на зарубежном ютубе»\n\n"
     f'👉 <a href="{VIDEO_URL}"><b>СМОТРЕТЬ УРОК</b></a>\n\n'
-    "🤯 <b>в этом уроке ты получишь концентрат опыта:</b>\n\n"
+    "🤯 в этом уроке ты получишь концентрат опыта:\n\n"
     "<blockquote>"
-    "— С чего начать на ютубе\n"
-    "— Как выбрать нишу\n"
-    "— Как подключить монетизацию"
+    "—С чего начать на ютубе\n\n"
+    "— Как выбрать нишу\n\n"
+    "— как подключить монетизацию"
     "</blockquote>\n\n"
-    "⚡ <b>этот урок — твоя точка входа в зарубежный ютуб</b>\n\n"
+    "⚡ этот урок — твоя точка входа в зарубежный ютуб\n\n"
     "<b>но помни: урок открыт только на 48 часов</b>, потом доступ закроется навсегда.\n\n"
-    "<b>изучай 👇</b>"
+    "изучай 👇"
 )
 
 REPLY_MARKUP = {
@@ -61,10 +61,9 @@ def main() -> None:
 
                 text = (message.get("text") or "").strip()
                 if text == "/start" or text.startswith("/start "):
-                    chat_id = message["chat"]["id"]
-                    send_lesson(chat_id)
-        except Exception as e:
-            print("Ошибка:", e)
+                    send_lesson(message["chat"]["id"])
+        except Exception as exc:
+            print("Ошибка:", exc)
             time.sleep(3)
 
 
