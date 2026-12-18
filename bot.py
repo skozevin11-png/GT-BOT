@@ -1,7 +1,8 @@
+import os
 import time
 import requests
 
-BOT_TOKEN = "8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4"
+BOT_TOKEN = os.getenv("BOT_TOKEN") or "8926719176:AAEJQeiEpsRJ3vBb0zFpSEcT6tLkl7sLMF4"
 VIDEO_URL = "https://youtu.be/YM9yU4sAwK0?si=ppFftLKOpbvzT1vk"
 API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
@@ -27,6 +28,18 @@ REPLY_MARKUP = {
 }
 
 
+def delete_webhook_if_set() -> None:
+    try:
+        res = requests.post(
+            f"{API_URL}/deleteWebhook",
+            json={"drop_pending_updates": False},
+            timeout=15,
+        )
+        print("deleteWebhook:", res.status_code, res.text)
+    except Exception as exc:
+        print("deleteWebhook error:", exc)
+
+
 def send_lesson(chat_id: int) -> None:
     payload = {
         "chat_id": chat_id,
@@ -37,34 +50,44 @@ def send_lesson(chat_id: int) -> None:
         "reply_markup": REPLY_MARKUP,
     }
     response = requests.post(f"{API_URL}/sendMessage", json=payload, timeout=15)
+    print("sendMessage:", response.status_code, response.text)
     response.raise_for_status()
 
 
 def main() -> None:
+    delete_webhook_if_set()
     offset = None
-    print("Бот запущен и ждёт /start...")
+    print("Бот запущен и ждёт /start...", flush=True)
 
     while True:
-        params = {"timeout": 30}
+        params = {"timeout": 30, "allowed_updates": ["message"]}
         if offset is not None:
             params["offset"] = offset
 
         try:
             res = requests.get(f"{API_URL}/getUpdates", params=params, timeout=40)
-            res.raise_for_status()
-            updates = res.json().get("result", [])
+            if res.status_code != 200:
+                print("getUpdates error:", res.status_code, res.text, flush=True)
+                time.sleep(5)
+                continue
+
+            data = res.json()
+            updates = data.get("result", [])
 
             for update in updates:
+                print("UPDATE:", update, flush=True)
                 offset = update["update_id"] + 1
+
                 message = update.get("message")
                 if not message:
                     continue
 
                 text = (message.get("text") or "").strip()
                 if text == "/start" or text.startswith("/start "):
-                    send_lesson(message["chat"]["id"])
+                    chat_id = message["chat"]["id"]
+                    send_lesson(chat_id)
         except Exception as exc:
-            print("Ошибка:", exc)
+            print("Loop error:", repr(exc), flush=True)
             time.sleep(3)
 
 
